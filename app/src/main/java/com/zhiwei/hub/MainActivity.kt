@@ -39,6 +39,7 @@ import com.zhiwei.hub.ui.InstallCenterContent
 import com.zhiwei.hub.ui.InstallController
 import com.zhiwei.hub.ui.Route
 import com.zhiwei.hub.ui.SettingsContent
+import com.zhiwei.hub.ui.ShizukuContent
 import com.zhiwei.hub.ui.SubOverlay
 import com.zhiwei.hub.ui.ZhiweiTheme
 import kotlinx.coroutines.launch
@@ -61,8 +62,8 @@ fun AppRoot() {
 
     val accent = prefs.accent.color
 
-    // 四个平级 tab：总览 / 安装中心 / 设备 / 设置
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    // 五个平级 tab：总览 / 安装中心 / 授权 / 设备 / 设置
+    val pagerState = rememberPagerState(pageCount = { 5 })
     var subRoute by remember { mutableStateOf<Route?>(null) }
 
     LaunchedEffect(Unit) { hub.start() }
@@ -96,16 +97,21 @@ fun AppRoot() {
                         onBack = null,
                         onOpenApp = { subRoute = Route.Detail(it) }
                     )
-                    2 -> SettingsContent(
+                    2 -> ShizukuContent(
+                        accent = accent,
+                        onBack = null
+                    )
+                    3 -> DeviceContent(accent = accent, onBack = null)
+                    4 -> SettingsContent(
                         prefs = prefs,
                         accent = accent,
                         onBack = null,
                         onAppearance = { subRoute = Route.Appearance },
                         onAbout = { subRoute = Route.About },
                         onDevice = { scope.launch { pagerState.animateScrollToPage(3) } },
+                        onShizuku = { subRoute = Route.Shizuku },
                         onRefresh = { hub.refresh() }
                     )
-                3 -> DeviceContent(accent = accent, onBack = null)
                 }
             }
 
@@ -122,6 +128,7 @@ fun AppRoot() {
                     tabs = listOf(
                         BarTab("总览", Glyph.CHECK),
                         BarTab("安装", Glyph.DOWNLOAD),
+                        BarTab("授权", Glyph.ROCKET),
                         BarTab("设置", Glyph.SETTINGS),
                         BarTab("设备", Glyph.INFO)
                     ),
@@ -155,6 +162,7 @@ fun AppRoot() {
                     )
                     is Route.About -> AboutContent(accent = accent, onBack = { subRoute = null })
                     is Route.Device -> DeviceContent(accent = accent, onBack = { subRoute = null })
+                    is Route.Shizuku -> ShizukuContent(accent = accent, onBack = { subRoute = null })
                 }
             }
         }

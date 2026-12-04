@@ -16,8 +16,11 @@ local.properties
 /app/build
 keystore.properties
 *.jks
+signing.properties
+shizuku-engine/keystore/
 
 # Operit 本地工作区元数据
 /.backup
 /.operit
 /tools/aapt2/
+/tools/*.part.*

@@ -1,0 +1,57 @@
+plugins {
+    id("idea")
+}
+
+idea.module {
+    excludeDirs += file('out')
+}
+
+subprojects {
+    plugins.withId("com.android.base") {
+        android {
+            compileSdk = 36
+            buildToolsVersion = "36.0.0"
+            ndkVersion = "29.0.13113456"
+            defaultConfig {
+                minSdk = 24
+                targetSdk = 36
+            }
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_21
+                targetCompatibility = JavaVersion.VERSION_21
+            }
+        }
+    }
+}
+
+apply from: 'api/manifest.gradle'
+
+// 版本号：原版依赖 git rev-list 计算，工作区 git 历史不可靠时会导致配置阶段直接失败。
+// 现改为可被环境/CI 覆盖，缺省使用固定值，保证任何情况下都能完成配置。
+def verCodeOverride = System.getenv('ZW_VERSION_CODE')
+def verNameOverride = System.getenv('ZW_VERSION_NAME')
+
+def gitCommitId = 'unknown'
+def gitCommitCount = 1
+try {
+    def p1 = 'git rev-parse --short HEAD'.execute([], project.rootDir)
+    p1.waitFor()
+    if (p1.exitValue() == 0) {
+        def t = p1.text.trim()
+        if (t) gitCommitId = t
+    }
+    def p2 = 'git rev-list --count HEAD'.execute([], project.rootDir)
+    p2.waitFor()
+    if (p2.exitValue() == 0) {
+        def n = p2.text.trim()
+        if (n.isInteger()) gitCommitCount = n.toInteger()
+    }
+} catch (ignored) {
+}
+
+def baseVersionName = "${api_version_major}.6.0"
+
+ext {
+    versionCode = verCodeOverride ? verCodeOverride.toInteger() : 100
+    versionName = verNameOverride ?: "${baseVersionName}"
+}

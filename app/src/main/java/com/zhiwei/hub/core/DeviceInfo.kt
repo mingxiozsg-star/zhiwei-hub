@@ -121,7 +121,7 @@ object DeviceInfoProbe {
     private fun runningProcesses(am: ActivityManager): List<ProcInfo> {
         return try {
             am.runningAppProcesses
-                ?.sortedByDescending { it.importance }
+                ?.sortedBy { it.importance }
                 ?.map {
                     ProcInfo(
                         name = it.processName ?: "?",

@@ -1,41 +1,98 @@
 name: Build Release APK
+
+# 知微中心（Zhiwei Hub）
+# 底座：官方 Shizuku 引擎（server / starter / provider / api / rish / shell）
+# UI  ：知微 Compose 玻璃态界面
+# 产物：moe.shizuku.privileged.api —— 与官方 Shizuku 包名一致，第三方生态直接认账
+
 on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+
     steps:
       - uses: actions/checkout@v4
-      - name: Setup JDK 17
+
+      - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.13113456" \
+            "cmake;3.31.6"
+
+      - name: Remove local-only gradle properties
+        run: |
+          # 本机的 ARM64 aapt2 覆盖项只对本地生效，CI 必须删掉
+          sed -i '/aapt2FromMavenOverride/d' shizuku-engine/gradle.properties
+          sed -i '/aapt2.process.daemon/d' shizuku-engine/gradle.properties
+          rm -f shizuku-engine/local.properties
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Decode keystore
+
+      - name: Prepare signing
         run: |
-          mkdir -p keystore
-          echo "${{ secrets.ZW_KEYSTORE_BASE64 }}" | base64 -d > keystore/zhiwei-hub.jks
-      - name: Remove local-only gradle properties
-        run: sed -i '/aapt2FromMavenOverride/d;/aapt2.process.daemon/d' gradle.properties
+          # signing.gradle 里的 file() 相对 ':manager' 项目目录解析，
+          # 所以路径必须是 ../keystore/...，不是 keystore/...
+          mkdir -p shizuku-engine/keystore
+          if [ -n "${{ secrets.ZW_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ZW_KEYSTORE_BASE64 }}" | base64 -d > shizuku-engine/keystore/zhiwei-hub.jks
+          elif [ -f keystore/zhiwei-hub.jks ]; then
+            cp keystore/zhiwei-hub.jks shizuku-engine/keystore/zhiwei-hub.jks
+          fi
+
+          # 只有 keystore 确实存在时才写 signing.properties；
+          # 否则让 signing.gradle 走官方内置的 debug 签名退化分支。
+          if [ -f shizuku-engine/keystore/zhiwei-hub.jks ]; then
+            printf '%s\n' \
+              'KEYSTORE_FILE=../keystore/zhiwei-hub.jks' \
+              'KEYSTORE_PASSWORD=zhiwei123' \
+              'KEYSTORE_ALIAS=zhiwei' \
+              'KEYSTORE_ALIAS_PASSWORD=zhiwei123' \
+              > shizuku-engine/signing.properties
+            echo "signing.properties written"
+          else
+            echo "no keystore, fallback to debug signing"
+          fi
+
       - name: Build Release APK
-        run: ./gradlew assembleRelease --stacktrace
+        working-directory: shizuku-engine
+        run: ./gradlew :manager:assembleRelease --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          find shizuku-engine/manager/build/outputs/apk/release -name '*.apk' -exec cp {} out/zhiwei-hub-release.apk \;
+          ls -la out
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: zhiwei-hub-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: out/zhiwei-hub-release.apk
+
       - name: Create Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/app-release.apk
+          files: out/zhiwei-hub-release.apk
           name: 知微中心 ${{ github.ref_name }}
           body_path: .github/RELEASE_NOTES.md
           fail_on_unmatched_files: true

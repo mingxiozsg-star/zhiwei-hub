@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +47,7 @@ fun SettingsContent(
     onAppearance: () -> Unit,
     onAbout: () -> Unit,
     onDevice: () -> Unit,
+    onShizuku: () -> Unit,
     onRefresh: () -> Unit
 ) {
     val scroll = rememberScrollState()
@@ -56,6 +58,7 @@ fun SettingsContent(
     Column(
         Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(scroll)
             .padding(start = 16.dp, end = 16.dp, bottom = 118.dp)
     ) {
@@ -129,6 +132,7 @@ fun SettingsContent(
         Spacer(Modifier.height(14.dp))
         SectionLabel("其他")
         GlassCard(corner = 20.dp, contentPadding = 4.dp) {
+            NavRow("授权中心", "给其他应用发放本机特权", Glyph.ROCKET, accent, onShizuku)
             NavRow("设备信息", "内存、存储、处理器与进程", Glyph.INFO, accent, onDevice)
             NavRow("关于知微中心", "版本、致谢与说明", Glyph.INFO, accent, onAbout)
         }
@@ -179,6 +183,7 @@ fun AppearanceContent(prefs: Prefs, accent: Color, onBack: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(scroll)
             .padding(start = 16.dp, end = 16.dp, bottom = 118.dp)
     ) {
@@ -287,7 +292,7 @@ fun SegChip(text: String, active: Boolean, accent: Color, onClick: () -> Unit) {
 fun AboutContent(accent: Color, onBack: () -> Unit) {
     val scroll = rememberScrollState()
     Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, bottom = 118.dp)
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, bottom = 118.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)) {
             CircleIcon(Glyph.BACK, accent, onBack)
@@ -310,7 +315,7 @@ fun AboutContent(accent: Color, onBack: () -> Unit) {
         GlassCard(corner = 18.dp, contentPadding = 15.dp) {
             Text(
                 "· 安装状态与版本来自系统 PackageManager\n" +
-                    "· 运行状态来自 MainActivityManager 进程列表\n" +
+                    "· 运行状态来自 ActivityManager 进程列表\n" +
                     "· 前台时长需「使用情况访问」权限，否则显示为未知\n" +
                     "· 更新检测读取 GitHub Release，不走第三方服务器",
                 color = ZW.TextDim, fontSize = 12.sp, lineHeight = 21.sp

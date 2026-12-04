@@ -3,6 +3,7 @@ package com.zhiwei.hub.data
 /**
  * 知微系列应用目录。
  * 包名、仓库、下载源均与 GitHub 实际发布的 Release 对齐。
+ * 仓库清单来源：api.github.com/users/mingxiozsg-star/repos
  */
 data class SeriesApp(
     val key: String,
@@ -38,7 +39,7 @@ object Catalog {
             pkg = "com.java.myapplication",
             repo = "zhiwei-browser",
             tagline = "轻量纯粹的 Android 浏览器",
-            desc = "WebView + Compose，内置 AI 翻译、总结与对话，正式包仅约 1.7 MB。",
+            desc = "WebView + Compose，内置 AI 翻译、总结与对话，正式包仅约 1.5 MB。",
             glyph = "览",
             c1 = 0xFF2FA8FF,
             c2 = 0xFF56D9C8
@@ -97,6 +98,17 @@ object Catalog {
             glyph = "店",
             c1 = 0xFFFF6FA5,
             c2 = 0xFFA97BFF
+        ),
+        SeriesApp(
+            key = "launcher",
+            name = "知微桌面",
+            pkg = "com.zhiwei.launcher",
+            repo = "zhiwei-launcher",
+            tagline = "高自定义 Android 桌面",
+            desc = "图标、布局、主题全面可调，自带可配置的打开动画与返回桌面入场动画。",
+            glyph = "桌",
+            c1 = 0xFF56D9C8,
+            c2 = 0xFF6FA8FF
         )
     )
 

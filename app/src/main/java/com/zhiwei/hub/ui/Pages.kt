@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +34,7 @@ import com.zhiwei.hub.BuildConfig
 import com.zhiwei.hub.core.Fmt
 import com.zhiwei.hub.core.launchIntentOf
 import com.zhiwei.hub.core.openAppInfo
+import com.zhiwei.hub.core.uninstallIntentOf
 import com.zhiwei.hub.data.Catalog
 
 /** 自适应大标题：滚动时字号与高度平滑收起。 */
@@ -106,6 +108,7 @@ fun HomeContent(
     Column(
         Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(scroll)
             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 118.dp)
     ) {
@@ -195,6 +198,7 @@ fun DetailContent(
     Column(
         Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(scroll)
             .padding(start = 16.dp, end = 16.dp, bottom = 118.dp)
     ) {
@@ -278,6 +282,9 @@ fun DetailContent(
                     }
                 }
                 GhostButton("应用信息", glyph = Glyph.INFO) { ctx.openAppInfo(view.app.pkg) }
+                GhostButton("卸载", glyph = Glyph.TRASH, accent = ZW.Red) {
+                    runCatching { ctx.startActivity(ctx.uninstallIntentOf(view.app.pkg)) }
+                }
             } else {
                 PrimaryButton("去安装", accent, glyph = Glyph.DOWNLOAD) { onInstall() }
             }

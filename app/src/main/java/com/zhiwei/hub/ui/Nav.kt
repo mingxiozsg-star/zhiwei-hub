@@ -25,6 +25,7 @@ sealed interface Route {
     data object Appearance : Route
     data object About : Route
     data object Device : Route
+    data object Shizuku : Route
 }
 
 private val EASE = CubicBezierEasing(0.2f, 1f, 0.25f, 1f)
