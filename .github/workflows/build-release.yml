@@ -104,8 +104,21 @@ jobs:
           fi
 
       - name: Build Release APK
+        id: build_apk
         working-directory: shizuku-engine
-        run: ./gradlew :manager:assembleRelease --stacktrace --no-daemon
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :manager:assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/gradle-build.log
+
+      # 失败时把 Gradle 日志作为 artifact 上传，避免因日志接口需 admin 权限而无法定位问题
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: gradle-build-log
+          path: /tmp/gradle-build.log
+          if-no-files-found: warn
 
       - name: Collect APK
         run: |

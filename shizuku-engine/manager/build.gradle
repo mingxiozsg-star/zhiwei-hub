@@ -1,5 +1,4 @@
 import java.nio.file.Paths
-import com.android.build.gradle.internal.tasks.CompileArtProfileTask
 
 plugins {
     id('com.android.application')
@@ -136,8 +135,15 @@ android.applicationVariants.configureEach { variant ->
     }
 }
 
-tasks.withType(CompileArtProfileTask.class).configureEach {
-    enabled = false
+// 禁用 ART Profile 编译任务。
+// 原写法 import com.android.build.gradle.internal.tasks.CompileArtProfileTask
+// 引用的是 AGP 内部类：脚本在 plugins {} 解析前编译，该内部类不可见，
+// 会以 "unable to resolve class" 直接失败；且内部类在 AGP 小版本间随时改名。
+// 改为按任务名过滤，零类型依赖。
+tasks.configureEach { t ->
+    if (t.name.toLowerCase().contains('artprofile')) {
+        t.enabled = false
+    }
 }
 configurations.configureEach {
     exclude group: 'androidx.appcompat', module: 'appcompat'
