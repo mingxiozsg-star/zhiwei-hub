@@ -111,8 +111,21 @@ jobs:
           set -o pipefail
           ./gradlew :manager:assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/gradle-build.log
 
-      # 失败时把 Gradle 日志作为 artifact 上传，避免因日志接口需 admin 权限而无法定位问题
+      # 失败时把 Gradle 日志作为 artifact 上传，并把关键错误写入 job summary
+      # （job summary 可通过公开 API 读取，日志接口本身需要 admin 权限）
       - name: Upload build log on failure
+        if: failure()
+        run: |
+          echo '## Gradle 构建失败日志' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -nE '(FAILURE|What went wrong|error:|e: |Caused by|Could not|not found|Execution failed|> Task .* FAILED|A problem occurred)' /tmp/gradle-build.log 2>/dev/null | tail -80 >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo '--- tail ---' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -60 /tmp/gradle-build.log 2>/dev/null >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload build log artifact
         if: failure()
         uses: actions/upload-artifact@v5
         with:
